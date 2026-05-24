@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Indice de Grip – Calculateur</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #666666;
+            --border: #e0e0e0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+            box-sizing: border-box;
+            position: relative; /* Ajouté pour le positionnement du footer */
+        }
+        
+        .calculator-card {
+            background: var(--card-bg);
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-width: 400px;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        .lang-selector {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+        .lang-btn {
+            cursor: pointer;
+            border: 2px solid transparent;
+            padding: 2px;
+            border-radius: 4px;
+            opacity: 0.5;
+            transition: 0.2s;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .lang-btn img {
+            width: 26px;
+            height: 18px;
+            object-fit: cover;
+            border-radius: 2px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+        .lang-btn:hover { opacity: 0.8; }
+        .lang-btn.active { opacity: 1; border-color: #2196f3; }
+
+        h1 { font-size: 1.2rem; text-align: center; margin: 0 0 15px 0; }
+        .form-group { margin-bottom: 10px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; }
+        input[type="number"] { width: 100%; padding: 8px; border: 1px solid var(--border); border-radius: 4px; box-sizing: border-box; }
+        .radio-group { display: flex; gap: 15px; font-size: 0.9rem; }
+        
+        .results { margin-top: 15px; padding-top: 10px; border-top: 1px solid var(--border); text-align: center; }
+        .score-display { font-size: 2.5rem; font-weight: 800; line-height: 1; margin-bottom: 5px; }
+        .level-display { font-size: 1rem; font-weight: 700; text-transform: uppercase; margin: 5px 0; transition: color 0.5s; }
+        .progress-bar { width: 100%; height: 12px; background: #eee; border-radius: 6px; overflow: hidden; margin: 10px 0; }
+        .progress-fill { height: 100%; width: 0%; transition: width 0.5s ease-out, background-color 0.5s; }
+        
+        .explanation { font-size: 0.75rem; color: var(--text-muted); line-height: 1.3; margin-top: 10px; text-align: justify; }
+
+        /* Styles du lien Instagram */
+        .footer-right {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            font-size: 0.85rem;
+            color: var(--text-main);
+            z-index: 1;
+        }
+        .footer-right a {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            text-decoration: none;
+            color: inherit;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .instagram-icon {
+            width: 18px;
+            height: 18px;
+            fill: #e1306c;
+            vertical-align: middle;
+            transition: transform 0.2s ease;
+        }
+        .footer-right a:hover {
+            color: #e1306c;
+        }
+        .footer-right a:hover .instagram-icon {
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            body { flex-direction: column; }
+            .calculator-card { margin-bottom: 60px; }
+            .footer-right {
+                position: static;
+                text-align: center;
+                margin: 10px 0 20px 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="calculator-card">
+    <div class="lang-selector" id="lang-selector">
+        <button class="lang-btn active" onclick="setLang('fr')"><img src="https://flagcdn.com/w40/fr.png" alt="Français"></button>
+        <button class="lang-btn" onclick="setLang('en')"><img src="https://flagcdn.com/w40/gb.png" alt="English"></button>
+        <button class="lang-btn" onclick="setLang('ru')"><img src="https://flagcdn.com/w40/ru.png" alt="Русский"></button>
+        <button class="lang-btn" onclick="setLang('it')"><img src="https://flagcdn.com/w40/it.png" alt="Italiano"></button>
+        <button class="lang-btn" onclick="setLang('es')"><img src="https://flagcdn.com/w40/es.png" alt="Español"></button>
+    </div>
+
+    <h1 id="title">Indice de Grip</h1>
+    <div class="form-group">
+        <label id="lbl-gender">Sexe</label>
+        <div class="radio-group">
+            <label><input type="radio" name="gender" value="male" checked onchange="calculate()"> <span id="txt-male">Homme</span></label>
+            <label><input type="radio" name="gender" value="female" onchange="calculate()"> <span id="txt-female">Femme</span></label>
+        </div>
+    </div>
+    <div class="form-group"><label id="lbl-weight">Poids (kg)</label><input type="number" id="weight" value="80" oninput="calculate()"></div>
+    <div class="form-group"><label id="lbl-perf">Performance (kg RGC)</label><input type="number" id="perf" value="60" oninput="calculate()"></div>
+
+    <div class="results">
+        <div id="score" class="score-display">0.0</div>
+        <div id="level" class="level-display">-</div>
+        <div class="progress-bar"><div id="fill" class="progress-fill"></div></div>
+        <p class="explanation" id="disclaimer"></p>
+    </div>
+</div>
+
+<div class="footer-right">
+    by 
+    <a href="https://www.instagram.com/escanor.psw/" target="_blank" rel="noopener noreferrer">
+        <svg class="instagram-icon" viewBox="0 0 24 24">
+            <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.051.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/>
+        </svg>
+        @escanor.psw
+    </a>
+</div>
+
+<script>
+    const data = {
+        fr: { title: "Indice de Grip", gender: "Sexe", male: "Homme", female: "Femme", weight: "Poids (kg)", perf: "Performance (kg RGC)", levels: ["Intermédiaire", "Avancé", "Élite", "Classe Mondiale", "Légendaire"], disclaimer: "Données basées sur le classement GM150. Les résultats varient selon la calibration du dynamomètre. Modèle fondé sur une loi de puissance allométrique (régression non-linéaire) définissant la Performance Maximale Attendue (base 100)." },
+        en: { title: "Grip Index", gender: "Gender", male: "Male", female: "Female", weight: "Body weight (kg)", perf: "Performance (kg RGC)", levels: ["Intermediate", "Advanced", "Elite", "World Class", "Legendary"], disclaimer: "Data based on the GM150 ranking. Results may vary depending on dynamometer calibration. Model based on an allometric power law (non-linear regression) defining the Expected Maximum Performance (base 100)." },
+        ru: { title: "Индекс хвата", gender: "Пол", male: "Мужчина", female: "Женщина", weight: "Вес (кг)", perf: "Результат (кг RGC)", levels: ["Средний", "Продвинутый", "Элита", "Мировой класс", "Легендарный"], disclaimer: "Данные на основе рейтинга GM150. Результаты зависят от калибровки динамометра. Модель основана на аллометрическом степенном законе (нелинейная регрессия), определяющем Ожидаемый Максимальный Результат (база 100)." },
+        it: { title: "Indice di Grip", gender: "Sesso", male: "Uomo", female: "Donna", weight: "Peso (kg)", perf: "Prestazione (kg RGC)", levels: ["Intermedio", "Avanzato", "Élite", "Classe Mondiale", "Leggendario"], disclaimer: "Dati basati sulla classifica GM150. I risultati variano in base alla calibrazione del dinamometro. Modello basato su una legge di potenza allometrica (regressione non lineare) che definisce la Prestazione Massima Attesa (base 100)." },
+        es: { title: "Índice de Grip", gender: "Género", male: "Hombre", female: "Mujer", weight: "Peso (kg)", perf: "Rendimiento (kg RGC)", levels: ["Intermedio", "Avanzado", "Élite", "Clase Mundial", "Legendario"], disclaimer: "Datos basados en el ranking GM150. Los resultados varían según la calibración del dinamómetro. Modelo basado en una ley de potencia alométrica (regresión no lineal) que define el Rendimiento Máximo Esperado (base 100)." }
+    };
+
+    function setLang(lang) {
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        document.querySelector(`[onclick="setLang('${lang}')"]`).classList.add('active');
+        document.getElementById('title').innerText = data[lang].title;
+        document.getElementById('lbl-gender').innerText = data[lang].gender;
+        document.getElementById('txt-male').innerText = data[lang].male;
+        document.getElementById('txt-female').innerText = data[lang].female;
+        document.getElementById('lbl-weight').innerText = data[lang].weight;
+        document.getElementById('lbl-perf').innerText = data[lang].perf;
+        document.getElementById('disclaimer').innerText = data[lang].disclaimer;
+        window.currentLang = lang;
+        calculate();
+    }
+
+    function calculate() {
+        const lang = window.currentLang || 'fr';
+        const gender = document.querySelector('input[name="gender"]:checked').value;
+        const w = parseFloat(document.getElementById('weight').value);
+        const p = parseFloat(document.getElementById('perf').value);
+        if(!w || !p) return;
+        
+        const a = gender === 'male' ? 3.90 : 2.53;
+        const pma = a * Math.pow(w, 0.773);
+        const idx = (p / pma) * 100;
+        
+        document.getElementById('score').innerText = idx.toFixed(1);
+        
+        // Logique des niveaux et des couleurs
+        let lvl = 0;
+        let color = "";
+        
+        if (idx < 50) { 
+            lvl = 0; 
+            color = "#9e9e9e"; 
+        } else if (idx < 75) { 
+            lvl = 1; 
+            color = "#4caf50"; 
+        } else if (idx < 90) { 
+            lvl = 2; 
+            color = "#2196f3"; 
+        } else if (idx < 99) { 
+            lvl = 3; 
+            color = "#9c27b0"; 
+        } else { 
+            lvl = 4; 
+            color = "#ff9800"; 
+        }
+
+        const levelDisplay = document.getElementById('level');
+        levelDisplay.innerText = data[lang].levels[lvl];
+        levelDisplay.style.color = color;
+        
+        // Calcul du pourcentage de la barre
+        const barPercentage = Math.min((idx / 120) * 100, 100);
+        
+        const fillBar = document.getElementById('fill');
+        fillBar.style.width = barPercentage + "%";
+        fillBar.style.backgroundColor = color;
+    }
+
+    setLang('fr');
+</script>
+</body>
+</html>
